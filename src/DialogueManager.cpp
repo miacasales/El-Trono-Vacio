@@ -53,6 +53,21 @@ bool DialogueManager::loadFromFile(const string& filePath) {
         node.sfx = item.value("sfx", "");
         node.isPropheticDream = item.value("isPropheticDream", false);
 
+        // Leer opciones ramificadas si existen
+        if (item.contains("choices") && item["choices"].is_array()) {
+            for (const auto& choiceItem : item["choices"]) {
+                Choice choice;
+                choice.text = choiceItem.value("text", "");
+                choice.nextNodeId = choiceItem.value("next", "");
+                choice.affinityIndex = choiceItem.value("affinityIndex", -1);
+                choice.affinityDelta = choiceItem.value("affinityDelta", 0);
+                choice.lightDelta = choiceItem.value("lightDelta", 0);
+                choice.furyDelta = choiceItem.value("furyDelta", 0);
+                choice.flagToSet = choiceItem.value("flagToSet", "");
+                node.choices.push_back(choice);
+            }
+        }
+
         nodes[node.id] = node;
     }
 
@@ -78,6 +93,11 @@ bool DialogueManager::advance() {
         return false;
     }
 
+    // Si el nodo tiene opciones, no se avanza linealmente; debe elegirse una opción
+    if (!current->choices.empty()) {
+        return false;
+    }
+
     if (current->nextNodeId.empty()) {
         currentNodeId.clear();
         return false;
@@ -91,6 +111,28 @@ bool DialogueManager::advance() {
     }
 
     currentNodeId = current->nextNodeId;
+    return true;
+}
+
+bool DialogueManager::selectChoice(size_t choiceIndex) {
+    const DialogueNode* current = getCurrentNode();
+    if (!current || choiceIndex >= current->choices.size()) {
+        return false;
+    }
+
+    const string& targetId = current->choices[choiceIndex].nextNodeId;
+    if (targetId.empty()) {
+        currentNodeId.clear();
+        return false;
+    }
+
+    if (nodes.find(targetId) == nodes.end()) {
+        cerr << "[Error] La opcion elegida apunta a un nodo inexistente: '" << targetId << "'.\n";
+        currentNodeId.clear();
+        return false;
+    }
+
+    currentNodeId = targetId;
     return true;
 }
 

@@ -71,7 +71,7 @@ int main() {
     // UI 1: PANTALLA DE CREACIÓN DE PERSONAJE (NOMBRE Y PRONOMBRES)
     // =========================================================================
     sf::String inputNameSf = toUtf8SfString(gameState.playerName);
-    int selectedGenderIndex = 0; // 0 = Femenino, 1 = Masculino, 2 = Neutro
+    int selectedGenderIndex = 0;
 
     sf::RectangleShape creationPanel(sf::Vector2f(760.f, 470.f));
     creationPanel.setPosition(260.f, 125.f);
@@ -149,7 +149,7 @@ int main() {
     refreshCreationUI();
 
     // =========================================================================
-    // UI 2: PANTALLA DE DIÁLOGO
+    // UI 2: PANTALLA DE DIÁLOGO Y BOTONES DE DECISIÓN
     // =========================================================================
     sf::RectangleShape dialogueBox(sf::Vector2f(1160.f, 190.f));
     dialogueBox.setPosition(60.f, 490.f);
@@ -180,19 +180,54 @@ int main() {
     hintText.setFont(font);
     hintText.setCharacterSize(16);
     hintText.setFillColor(sf::Color(160, 165, 185));
-    hintText.setString(toUtf8SfString("[Espacio / Enter / Clic] Continuar"));
     hintText.setPosition(960.f, 645.f);
 
+    vector<sf::RectangleShape> choiceButtons;
+    vector<sf::Text> choiceTexts;
+
     auto updateDialogueUI = [&]() {
+        choiceButtons.clear();
+        choiceTexts.clear();
+
         if (const DialogueNode* node = dialogueManager.getCurrentNode()) {
             speakerText.setString(toUtf8SfString(gameState.formatText(node->speaker)));
             string formattedDialogue = gameState.formatText(node->text);
             dialogueText.setString(wrapText(formattedDialogue, font, 24, 1100.f));
-            hintText.setString(toUtf8SfString("[Espacio / Enter / Clic] Continuar"));
+
+            if (node->choices.empty()) {
+                hintText.setString(toUtf8SfString("[Espacio / Enter / Clic] Continuar"));
+                hintText.setPosition(960.f, 645.f);
+            } else {
+                hintText.setString(toUtf8SfString("Elige una opción (Clic o tecla 1-" + to_string(node->choices.size()) + ")"));
+                hintText.setPosition(890.f, 645.f);
+
+                float buttonWidth = 860.f;
+                float buttonHeight = 52.f;
+                float startX = (1280.f - buttonWidth) / 2.f;
+                float spacing = 16.f;
+                float totalHeight = node->choices.size() * buttonHeight + (node->choices.size() - 1) * spacing;
+                float startY = 230.f - (totalHeight / 2.f);
+
+                for (size_t i = 0; i < node->choices.size(); ++i) {
+                    sf::RectangleShape btn(sf::Vector2f(buttonWidth, buttonHeight));
+                    btn.setPosition(startX, startY + i * (buttonHeight + spacing));
+                    btn.setFillColor(sf::Color(22, 24, 38, 240));
+                    btn.setOutlineThickness(2.f);
+                    btn.setOutlineColor(sf::Color(180, 150, 95));
+                    choiceButtons.push_back(btn);
+
+                    string label = to_string(i + 1) + ". " + gameState.formatText(node->choices[i].text);
+                    sf::Text txt(toUtf8SfString(label), font, 20);
+                    txt.setFillColor(sf::Color(240, 240, 245));
+                    txt.setPosition(startX + 24.f, startY + i * (buttonHeight + spacing) + 13.f);
+                    choiceTexts.push_back(txt);
+                }
+            }
         } else {
             speakerText.setString(toUtf8SfString("Sistema"));
             dialogueText.setString(toUtf8SfString("Fin del prólogo de Caronta."));
             hintText.setString(toUtf8SfString("Cierra la ventana para salir"));
+            hintText.setPosition(995.f, 645.f);
         }
     };
 
@@ -229,10 +264,9 @@ int main() {
             }
 
             if (currentScreen == ScreenMode::CharacterCreation) {
-                // Entrada de texto para el nombre
                 if (event.type == sf::Event::TextEntered) {
                     sf::Uint32 unicode = event.text.unicode;
-                    if (unicode == 8) { // Backspace
+                    if (unicode == 8) {
                         if (!inputNameSf.isEmpty()) {
                             inputNameSf.erase(inputNameSf.getSize() - 1, 1);
                             refreshCreationUI();
@@ -246,7 +280,6 @@ int main() {
                     }
                 }
 
-                // Atajos de teclado (1, 2, 3 y Enter)
                 if (event.type == sf::Event::KeyPressed) {
                     if (event.key.code == sf::Keyboard::Num1 || event.key.code == sf::Keyboard::Numpad1) {
                         selectedGenderIndex = 0;
@@ -262,7 +295,6 @@ int main() {
                     }
                 }
 
-                // Clics en botones de pronombre o botón Comenzar
                 if (event.type == sf::Event::MouseButtonPressed &&
                     event.mouseButton.button == sf::Mouse::Left) {
                     sf::Vector2f mousePos(static_cast<float>(event.mouseButton.x),
@@ -280,18 +312,72 @@ int main() {
                     }
                 }
             } else if (currentScreen == ScreenMode::Dialogue) {
-                bool advanceTriggered = false;
-                if (event.type == sf::Event::KeyPressed &&
-                   (event.key.code == sf::Keyboard::Space || event.key.code == sf::Keyboard::Return)) {
-                    advanceTriggered = true;
-                } else if (event.type == sf::Event::MouseButtonPressed &&
-                           event.mouseButton.button == sf::Mouse::Left) {
-                    advanceTriggered = true;
-                }
+                const DialogueNode* currentNode = dialogueManager.getCurrentNode();
+                bool hasChoices = (currentNode != nullptr && !currentNode->choices.empty());
 
-                if (advanceTriggered && !dialogueManager.isFinished()) {
-                    dialogueManager.advance();
-                    updateDialogueUI();
+                if (hasChoices) {
+                    // Selección por teclado (1..9)
+                    if (event.type == sf::Event::KeyPressed) {
+                        int choiceIdx = -1;
+                        if (event.key.code >= sf::Keyboard::Num1 && event.key.code <= sf::Keyboard::Num9) {
+                            choiceIdx = event.key.code - sf::Keyboard::Num1;
+                        } else if (event.key.code >= sf::Keyboard::Numpad1 && event.key.code <= sf::Keyboard::Numpad9) {
+                            choiceIdx = event.key.code - sf::Keyboard::Numpad1;
+                        }
+
+                        if (choiceIdx >= 0 && static_cast<size_t>(choiceIdx) < choiceButtons.size()) {
+                            dialogueManager.selectChoice(static_cast<size_t>(choiceIdx));
+                            updateDialogueUI();
+                        }
+                    }
+
+                    // Selección por clic izquierdo
+                    if (event.type == sf::Event::MouseButtonPressed &&
+                        event.mouseButton.button == sf::Mouse::Left) {
+                        sf::Vector2f mousePos(static_cast<float>(event.mouseButton.x),
+                                              static_cast<float>(event.mouseButton.y));
+
+                        for (size_t i = 0; i < choiceButtons.size(); ++i) {
+                            if (choiceButtons[i].getGlobalBounds().contains(mousePos)) {
+                                dialogueManager.selectChoice(i);
+                                updateDialogueUI();
+                                break;
+                            }
+                        }
+                    }
+                } else {
+                    // Avance lineal normal
+                    bool advanceTriggered = false;
+                    if (event.type == sf::Event::KeyPressed &&
+                       (event.key.code == sf::Keyboard::Space || event.key.code == sf::Keyboard::Return)) {
+                        advanceTriggered = true;
+                    } else if (event.type == sf::Event::MouseButtonPressed &&
+                               event.mouseButton.button == sf::Mouse::Left) {
+                        advanceTriggered = true;
+                    }
+
+                    if (advanceTriggered && !dialogueManager.isFinished()) {
+                        dialogueManager.advance();
+                        updateDialogueUI();
+                    }
+                }
+            }
+        }
+
+        // Efecto hover en botones de decisión
+        if (currentScreen == ScreenMode::Dialogue && !choiceButtons.empty()) {
+            sf::Vector2i pixelPos = sf::Mouse::getPosition(window);
+            sf::Vector2f mousePos(static_cast<float>(pixelPos.x), static_cast<float>(pixelPos.y));
+
+            for (size_t i = 0; i < choiceButtons.size(); ++i) {
+                if (choiceButtons[i].getGlobalBounds().contains(mousePos)) {
+                    choiceButtons[i].setFillColor(sf::Color(55, 48, 32, 245));
+                    choiceButtons[i].setOutlineColor(sf::Color(235, 200, 125));
+                    choiceTexts[i].setFillColor(sf::Color(235, 200, 125));
+                } else {
+                    choiceButtons[i].setFillColor(sf::Color(22, 24, 38, 240));
+                    choiceButtons[i].setOutlineColor(sf::Color(180, 150, 95));
+                    choiceTexts[i].setFillColor(sf::Color(240, 240, 245));
                 }
             }
         }
@@ -317,6 +403,10 @@ int main() {
             window.draw(speakerText);
             window.draw(dialogueText);
             window.draw(hintText);
+            for (size_t i = 0; i < choiceButtons.size(); ++i) {
+                window.draw(choiceButtons[i]);
+                window.draw(choiceTexts[i]);
+            }
         }
 
         window.display();

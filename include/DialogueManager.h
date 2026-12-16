@@ -8,6 +8,7 @@ public:
     bool loadFromFile(const std::string& filePath);
     const DialogueNode* getCurrentNode() const;
     bool advance();
+    bool selectChoice(size_t choiceIndex);
     bool isFinished() const;
 
 private:

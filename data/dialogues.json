@@ -34,7 +34,7 @@
     {
       "id": "prologo_caronta_6",
       "speaker": "Caronta",
-      "text": "Bueno, el nombre de su personaje será {nombre}. Si no elijio su nombre, sera por defecto Alya. A pesar de tener un nombre femenino, trataremos de ser lo más neutrales con el tema de sus pronombres y su apariencia.",
+      "text": "Bueno, el nombre de su personaje será {nombre}. Si no eligió su nombre, será por defecto Alya. A pesar de tener un nombre femenino, trataremos de ser lo más neutrales con el tema de sus pronombres y su apariencia.",
       "next": "prologo_caronta_7"
     },
     {
@@ -94,7 +94,38 @@
     {
       "id": "prologo_caronta_16",
       "speaker": "Caronta",
-      "text": "Te deseo la mejor de las suertes, {nombre}.",
+      "text": "Te deseo la mejor de las suertes, {nombre}. ¿Qué dices antes de cruzar?",
+      "choices": [
+        {
+          "text": "No pienso morir tan fácil, Caronta.",
+          "next": "prologo_resp_valiente"
+        },
+        {
+          "text": "¿Y si prefiero quedarme aquí coqueteando contigo?",
+          "next": "prologo_resp_coqueta"
+        },
+        {
+          "text": "(Guardar silencio y observar la niebla)",
+          "next": "prologo_resp_silencio"
+        }
+      ]
+    },
+    {
+      "id": "prologo_resp_valiente",
+      "speaker": "Caronta",
+      "text": "Ja, esa actitud me gusta. Veremos cuánto te dura cuando conozcas a los demás.",
+      "next": ""
+    },
+    {
+      "id": "prologo_resp_coqueta",
+      "speaker": "Caronta",
+      "text": "¿Yo? Qué halago, {nombre}... pero me temo que mi corazón ya está ocupado por este trabajo.",
+      "next": ""
+    },
+    {
+      "id": "prologo_resp_silencio",
+      "speaker": "Caronta",
+      "text": "Un alma cautelosa. Sabia decisión en un lugar donde hasta las sombras escuchan.",
       "next": ""
     }
   ]
