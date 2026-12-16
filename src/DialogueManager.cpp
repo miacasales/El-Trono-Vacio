@@ -3,12 +3,13 @@
 #include <iostream>
 #include <nlohmann/json.hpp>
 
+using namespace std;
 using json = nlohmann::json;
 
-bool DialogueManager::loadFromFile(const std::string& filePath) {
-    std::ifstream file(filePath);
+bool DialogueManager::loadFromFile(const string& filePath) {
+    ifstream file(filePath);
     if (!file.is_open()) {
-        std::cerr << "[Error] No se pudo abrir el archivo: " << filePath << "\n";
+        cerr << "[Error] No se pudo abrir el archivo: " << filePath << "\n";
         return false;
     }
 
@@ -16,7 +17,7 @@ bool DialogueManager::loadFromFile(const std::string& filePath) {
     try {
         file >> data;
     } catch (const json::parse_error& e) {
-        std::cerr << "[Error] JSON invalido en " << filePath << ": " << e.what() << "\n";
+        cerr << "[Error] JSON invalido en " << filePath << ": " << e.what() << "\n";
         return false;
     }
 
@@ -24,12 +25,12 @@ bool DialogueManager::loadFromFile(const std::string& filePath) {
     currentNodeId = data.value("start_node", "");
 
     if (currentNodeId.empty()) {
-        std::cerr << "[Error] Falta 'start_node' en " << filePath << "\n";
+        cerr << "[Error] Falta 'start_node' en " << filePath << "\n";
         return false;
     }
 
     if (!data.contains("nodes") || !data["nodes"].is_array()) {
-        std::cerr << "[Error] Falta el arreglo 'nodes' en " << filePath << "\n";
+        cerr << "[Error] Falta el arreglo 'nodes' en " << filePath << "\n";
         return false;
     }
 
@@ -38,7 +39,7 @@ bool DialogueManager::loadFromFile(const std::string& filePath) {
         node.id = item.value("id", "");
 
         if (node.id.empty()) {
-            std::cerr << "[Error] Se encontro un nodo sin 'id' valido.\n";
+            cerr << "[Error] Se encontro un nodo sin 'id' valido.\n";
             return false;
         }
 
@@ -47,7 +48,7 @@ bool DialogueManager::loadFromFile(const std::string& filePath) {
         node.background = item.value("background", "");
         node.sprite = item.value("sprite", "");
         node.expression = item.value("expression", "");
-        node.nextNodeId = item.value("next", ""); // Mapeo "next" -> nextNodeId
+        node.nextNodeId = item.value("next", "");
         node.bgm = item.value("bgm", "");
         node.sfx = item.value("sfx", "");
         node.isPropheticDream = item.value("isPropheticDream", false);
@@ -56,7 +57,7 @@ bool DialogueManager::loadFromFile(const std::string& filePath) {
     }
 
     if (nodes.find(currentNodeId) == nodes.end()) {
-        std::cerr << "[Error] El nodo inicial '" << currentNodeId << "' no existe en 'nodes'.\n";
+        cerr << "[Error] El nodo inicial '" << currentNodeId << "' no existe en 'nodes'.\n";
         return false;
     }
 
@@ -83,8 +84,8 @@ bool DialogueManager::advance() {
     }
 
     if (nodes.find(current->nextNodeId) == nodes.end()) {
-        std::cerr << "[Error] El nodo '" << current->id
-                  << "' apunta a un 'next' inexistente: '" << current->nextNodeId << "'.\n";
+        cerr << "[Error] El nodo '" << current->id
+             << "' apunta a un 'next' inexistente: '" << current->nextNodeId << "'.\n";
         currentNodeId.clear();
         return false;
     }

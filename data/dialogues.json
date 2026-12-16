@@ -4,31 +4,97 @@
     {
       "id": "prologo_caronta_1",
       "speaker": "Caronta",
-      "text": "Bienvenida, viajera. El umbral entre los mundos no tolera a quienes dudan.",
+      "text": "¡Hola! Me presento, soy el amor de tu vida.",
       "next": "prologo_caronta_2"
     },
     {
       "id": "prologo_caronta_2",
       "speaker": "Caronta",
-      "text": "El Trono Vacío aguarda en lo alto de la ciudadela, pero la niebla oculta su sendero.",
+      "text": "...",
       "next": "prologo_caronta_3"
     },
     {
       "id": "prologo_caronta_3",
       "speaker": "Caronta",
-      "text": "Antes de cruzar el río, recuerda que cada palabra dejará una marca en tu destino.",
+      "text": "Sip, te estoy coqueteando con la mirada, y tú ni te diste cuenta. Ja.",
       "next": "prologo_caronta_4"
     },
     {
       "id": "prologo_caronta_4",
       "speaker": "Caronta",
-      "text": "Pocos llegan hasta mi barca conservando su nombre intacto.",
+      "text": "En fin, soy Caronta, y seré tu guía en este extraño mundo del cual formo parte. En tus manos estará el futuro de muchas vidas y no-vidas...",
       "next": "prologo_caronta_5"
     },
     {
       "id": "prologo_caronta_5",
       "speaker": "Caronta",
-      "text": "Dime entonces... ¿estás lista para reclamar lo que te pertenece?",
+      "text": "Sí... No es por meterte presión, pero... Porfis, no nos mates a todos. O hacelo, me prohibieron tratar de convencerte.",
+      "next": "prologo_caronta_6"
+    },
+    {
+      "id": "prologo_caronta_6",
+      "speaker": "Caronta",
+      "text": "Bueno, el nombre de su personaje será {nombre}. Si no elijio su nombre, sera por defecto Alya. A pesar de tener un nombre femenino, trataremos de ser lo más neutrales con el tema de sus pronombres y su apariencia.",
+      "next": "prologo_caronta_7"
+    },
+    {
+      "id": "prologo_caronta_7",
+      "speaker": "Caronta",
+      "text": "De todas maneras el personaje ya estaba planeado así. Si quiere, puede ponerle el género y nombre que quiera, después de todo es usted un ser humano desconocido. Sip, ahora le estoy sonriendo de manera aterradora.",
+      "next": "prologo_caronta_8"
+    },
+    {
+      "id": "prologo_caronta_8",
+      "speaker": "Caronta",
+      "text": "Siempre lo hago.",
+      "next": "prologo_caronta_9"
+    },
+    {
+      "id": "prologo_caronta_9",
+      "speaker": "Caronta",
+      "text": "Esto se puede tomar como esos juegos otome, porque podrá ligar con diferentes personajes. Aunque cada ruta que usted escoja, puede significar la paz o la guerra.",
+      "next": "prologo_caronta_10"
+    },
+    {
+      "id": "prologo_caronta_10",
+      "speaker": "Caronta",
+      "text": "Por ahora, estas son las rutas que puede escoger: La Muerte, Ángel, Lobo, Dragón y Vampiro.",
+      "next": "prologo_caronta_11"
+    },
+    {
+      "id": "prologo_caronta_11",
+      "speaker": "Caronta",
+      "text": "Solo eso diré. No puedo adelantar mucho.",
+      "next": "prologo_caronta_12"
+    },
+    {
+      "id": "prologo_caronta_12",
+      "speaker": "Caronta",
+      "text": "Y sí, dependiendo a cuál guapo chico elijas, personas morirán.",
+      "next": "prologo_caronta_13"
+    },
+    {
+      "id": "prologo_caronta_13",
+      "speaker": "Caronta",
+      "text": "Pero hey, el romance no se irá.",
+      "next": "prologo_caronta_14"
+    },
+    {
+      "id": "prologo_caronta_14",
+      "speaker": "Caronta",
+      "text": "Bien, estaré siempre al principio y final de cada capítulo.",
+      "next": "prologo_caronta_15"
+    },
+    {
+      "id": "prologo_caronta_15",
+      "speaker": "Caronta",
+      "text": "Estás por comenzar esta aventura, una aventura que puede cambiar mi futuro. Nuestro futuro.",
+      "next": "prologo_caronta_16"
+    },
+    {
+      "id": "prologo_caronta_16",
+      "speaker": "Caronta",
+      "text": "Te deseo la mejor de las suertes, {nombre}.",
       "next": ""
     }
   ]
