@@ -1,0 +1,35 @@
+{
+  "start_node": "prologo_caronta_1",
+  "nodes": [
+    {
+      "id": "prologo_caronta_1",
+      "speaker": "Caronta",
+      "text": "Bienvenida, viajera. El umbral entre los mundos no tolera a quienes dudan.",
+      "next": "prologo_caronta_2"
+    },
+    {
+      "id": "prologo_caronta_2",
+      "speaker": "Caronta",
+      "text": "El Trono Vacío aguarda en lo alto de la ciudadela, pero la niebla oculta su sendero.",
+      "next": "prologo_caronta_3"
+    },
+    {
+      "id": "prologo_caronta_3",
+      "speaker": "Caronta",
+      "text": "Antes de cruzar el río, recuerda que cada palabra dejará una marca en tu destino.",
+      "next": "prologo_caronta_4"
+    },
+    {
+      "id": "prologo_caronta_4",
+      "speaker": "Caronta",
+      "text": "Pocos llegan hasta mi barca conservando su nombre intacto.",
+      "next": "prologo_caronta_5"
+    },
+    {
+      "id": "prologo_caronta_5",
+      "speaker": "Caronta",
+      "text": "Dime entonces... ¿estás lista para reclamar lo que te pertenece?",
+      "next": ""
+    }
+  ]
+}

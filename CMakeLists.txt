@@ -44,11 +44,20 @@ FetchContent_MakeAvailable(nlohmann_json)
 
 add_executable(ElTronoVacio
     src/main.cpp
+    src/DialogueManager.cpp
 )
+
+target_include_directories(ElTronoVacio PRIVATE include)
 
 target_link_libraries(
     ElTronoVacio
     PRIVATE
         sfml-graphics
         nlohmann_json::nlohmann_json
+)
+
+# Copiar carpeta data/ al directorio del ejecutable al compilar
+add_custom_command(TARGET ElTronoVacio POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    ${CMAKE_SOURCE_DIR}/data $<TARGET_FILE_DIR:ElTronoVacio>/data
 )

@@ -1,31 +1,50 @@
 #include <SFML/Graphics.hpp>
-#include <nlohmann/json.hpp>
+#include <iostream>
+#include "DialogueManager.h"
 
-using json = nlohmann::json;
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
-int main()
-{
-    json config = R"({
-        "titulo": "El Trono Vacio",
-        "ancho": 1280,
-        "alto": 720
-    })"_json;
+int main() {
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+#endif
 
-    sf::RenderWindow window(
-        sf::VideoMode(config["ancho"], config["alto"]),
-        config["titulo"].get<std::string>()
-    );
+    DialogueManager dialogueManager;
 
+    if (!dialogueManager.loadFromFile("data/dialogues.json")) {
+        std::cerr << "Fallo la carga de dialogos. Cerrando...\n";
+        return 1;
+    }
+
+    sf::RenderWindow window(sf::VideoMode(1280, 720), "El Trono Vacio");
     window.setFramerateLimit(60);
 
-    while (window.isOpen())
-    {
+    auto printCurrentNode = [&]() {
+        if (const DialogueNode* node = dialogueManager.getCurrentNode()) {
+            std::cout << "[" << node->speaker << "]: " << node->text << "\n";
+            std::cout << "  -> Presiona ESPACIO o ENTER en la ventana para avanzar...\n\n";
+        } else {
+            std::cout << "--- Fin de los 5 dialogos de Caronta ---\n";
+        }
+    };
+
+    printCurrentNode();
+
+    while (window.isOpen()) {
         sf::Event event;
-        while (window.pollEvent(event))
-        {
-            if (event.type == sf::Event::Closed)
-            {
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
                 window.close();
+            }
+
+            if (event.type == sf::Event::KeyPressed &&
+               (event.key.code == sf::Keyboard::Space || event.key.code == sf::Keyboard::Return)) {
+                if (!dialogueManager.isFinished()) {
+                    dialogueManager.advance();
+                    printCurrentNode();
+                }
             }
         }
 
