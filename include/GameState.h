@@ -2,12 +2,11 @@
 #include <string>
 
 struct GameState {
-    std::string playerName = "Viajera";
+    std::string playerName = "Alya";
     std::string pronoun = "ella";      // ella / él / elle
     std::string article = "la";        // la / el / le
     std::string genderEnding = "a";    // a / o / e
 
-    // Reemplaza las etiquetas {nombre}, {pronombre}, {art} y {a} en un texto
     std::string formatText(const std::string& rawText) const {
         std::string result = rawText;
 
