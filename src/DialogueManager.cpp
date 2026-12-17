@@ -295,6 +295,33 @@ bool DialogueManager::selectChoice(size_t choiceIndex) {
     return true;
 }
 
+bool DialogueManager::selectChoice(size_t choiceIndex, GameState& state) {
+    const DialogueNode* current = getCurrentNode();
+    if (!current || choiceIndex >= current->choices.size()) {
+        return false;
+    }
+
+    const Choice& chosen = current->choices[choiceIndex];
+    const string& targetId = chosen.nextNodeId;
+
+    if (targetId.empty()) {
+        cerr << "[Error] La opcion elegida en '" << current->id << "' no tiene destino.\n";
+        return false;
+    }
+
+    if (nodes.find(targetId) == nodes.end()) {
+        cerr << "[Error] La opcion elegida apunta a un nodo inexistente: '" << targetId << "'.\n";
+        return false;
+    }
+
+    // 1. Actualizar GameState solo cuando la transición es válida
+    state.applyChoice(chosen);
+
+    // 2. Cambiar de nodo
+    currentNodeId = targetId;
+    return true;
+}
+
 bool DialogueManager::isFinished() const {
     return currentNodeId.empty() || getCurrentNode() == nullptr;
 }
